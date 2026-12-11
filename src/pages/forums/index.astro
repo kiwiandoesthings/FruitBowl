@@ -13,7 +13,7 @@ interface Forum {
 
 const forumSearch = Astro.url.searchParams.get("forumName");
 
-const response = await api(Astro.response, "forums/", "forums", {
+const response = await api(Astro.response, "forums", "", {
 	forum: forumSearch
 }, "GET");
 if (response.error) {
@@ -51,7 +51,7 @@ if (response.error) {
 
 	#new-forum-button {
 		padding: 15px;
-		background-color: darkgrey;
+		background-color: var(--container-background);
 		box-shadow: 4px 4px 0px 0px black;
 		margin: auto;
 		color: black;

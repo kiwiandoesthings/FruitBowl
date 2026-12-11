@@ -1,22 +1,22 @@
 import jimothy from '../assets/jimothy.png';
 
 const isDevelopment = import.meta.env.DEV;
-export const apiString = isDevelopment ? "https://api.test.kiwiandoesthings.place:7164/" : "https://api.kiwiandoesthings.place/";
+const testApiString: string = "https://api.test.kiwiandoesthings.place:7164/";
+export const apiString = isDevelopment ? testApiString : (window.location.hostname.includes(".test.") ? testApiString : "https://api.kiwiandoesthings.place/");
 
 const serverErrorMessage = "Server is down currently. Please try again later.";
 const netErrorMessage = "Encountered a network error. Please try again.";
 export default async function api(astroResponse: { headers: Headers} | undefined, section: string, route: string, body: any, method: string, request?: Request | null, customHeaders?: HeadersInit): Promise<ApiResponse<any>> {
-    if (typeof window === 'undefined' && import.meta.env.DEV) {
-        process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+    if (typeof window === "undefined" && import.meta.env.DEV) {
+        process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
     }
 	
-	const usableApiString = apiString + section;
-	let url = usableApiString + route;
+	let url = apiString + section + "/" + route;
 	try {
         const isFormData = body instanceof FormData;
         const cookieHeader = request ? request.headers.get("cookie") || "" : "";
 
-        var fetchOptions: RequestInit = {
+        let fetchOptions: RequestInit = {
             method: method.toUpperCase(),
             credentials: "include" as RequestCredentials,
             headers: {
@@ -112,7 +112,15 @@ export function isNullOrWhitespace(str: string | null | undefined): boolean {
 }
 
 export function usableProfilePicture(returnedUrl: string | undefined): any {
-	return returnedUrl == undefined ? jimothy : (isNullOrWhitespace(returnedUrl) ? jimothy : returnedUrl);
+	return returnedUrl == undefined ? jimothy.src : (isNullOrWhitespace(returnedUrl) ? jimothy.src : returnedUrl);
+}
+
+export function localDate(datetime: string): string {
+	return new Date(datetime + "Z").toLocaleDateString(undefined);
+}
+
+export function localDatetime(datetime: string): string {
+	return new Date(datetime + "Z").toLocaleString(undefined);
 }
 
 function log(message: string) {

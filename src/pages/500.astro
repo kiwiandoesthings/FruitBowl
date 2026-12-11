@@ -10,6 +10,11 @@ Astro.response.status = 503;
 	<span id="session-data" data-development={isDevelopment}></span>
 
 	<h1>Error 500 - Unknown Server Error</h1>
+	<p>You may be directed here if:
+		<ul>
+			<li>The server returned an error that the client couldn't handle</li>
+		</ul>
+	</p>
 	<p>You can <a href="javascript:(history.back())">go back</a> or <a href="javascript:(window.location.reload())">try again</a> if you'd like, or you can check the server status.</p>
 	<button id="check-server-button">Check Server Status</button><br><br>
 	<span id="server-status-display"></span>

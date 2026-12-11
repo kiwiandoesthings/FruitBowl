@@ -29,7 +29,7 @@ const forumName = Astro.url.searchParams.get("forumName") || "";
 		event.preventDefault();
 
 		const formData = new FormData(form);
-		const response = await api(undefined, "forums/", "forums/", formData, "POST");
+		const response = await api(undefined, "forums", "", formData, "POST");
 		if (response.error) {
 			status.innerText = "Encountered an error while creating forum: " + response.data;
 		} else {

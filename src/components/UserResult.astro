@@ -1,7 +1,5 @@
 ---
-import { Image } from "astro:assets";
-import jimothy from "../assets/jimothy.png";
-import { usableProfilePicture } from "../scripts/common";
+import { usableProfilePicture, localDate } from "../scripts/common";
 
 interface Props {
 	id: string,
@@ -12,9 +10,9 @@ interface Props {
 	createdAt: string
 };
 
-const { id, username, profilePictureUrl, description, signature, createdAt } = Astro.props;
-const createdAtString = new Date(createdAt).toLocaleDateString(undefined);
-const profilePictureUrl = usableProfilePicture(profilePictureUrl);
+let { id, username, profilePictureUrl, description, signature, createdAt } = Astro.props;
+const createdAtString = localDate(createdAt);
+profilePictureUrl = usableProfilePicture(profilePictureUrl);
 ---
 
 <div class="user-result-card">
@@ -22,7 +20,7 @@ const profilePictureUrl = usableProfilePicture(profilePictureUrl);
     <div class="user-result">
         <div class="user-result-header">
 			<div class="user-result-header-header">
-				<Image src={profilePictureUrl} width={32} height={32} alt={username}></Image>
+				<img src={profilePictureUrl} width={32} height={32} alt={username}>
 				<h3>{username}</h3>
 			</div>
             <h3>{createdAtString}</h3>
@@ -47,7 +45,7 @@ const profilePictureUrl = usableProfilePicture(profilePictureUrl);
 	.user-result {
 		display: flex;
 		flex-direction: column;
-		background-color: grey;
+		background-color: var(--container-background);
 		box-shadow: 4px 4px 0px 0px black;
 		padding: 10px;
 	}

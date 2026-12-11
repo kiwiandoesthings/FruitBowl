@@ -2,10 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import api from "../scripts/common";
 
-const response = await api(Astro.response, "fruitbowl/", "users/self", {}, "GET", Astro.request);
-const username = response.data.username;
-const description = response.data.description;
-const signature = response.data.signature;
+const response = await api(Astro.response, "fruitbowl", "users/self", {}, "GET", Astro.request);
+const { username, description, signature, email, isEmailPublic, color } = response.data;
 if (response.error) {
 	if (response.status == -1) {
 		return Astro.rewrite("503");
@@ -15,45 +13,116 @@ if (response.error) {
 }
 ---
 
-<Layout preface={true} title="Settings" section={"forums"}>
-	<div id="session-data" data-username={username}></div>
-
+<Layout preface={true} title="Settings" section={"fruitbowl"}>
 	<h1>Settings</h1>
 	<p id="status"></p>
-	<form id="settings-form" class="alone-form">
-		<aside>Leave any fields you don't wish to update blank.</aside>
+	<div id="settings-area">
+		<div>
+			<h3>Update Basic Information</h3>
+			<form id="basic-info-form" class="normal-form">
+				<div>
+					<label for="username-input">New Username: </label>
+					<input id="username-input" name="username" value={username} autocomplete="off">
+				</div>
 
-		<label for="username-input">New Username: </label>
-		<input id="username-input" name="username" value={username} autocomplete="off">
+				<div>
+					<label for="description-input">New Description: </label>
+					<textarea id="description-input" name="description" autocomplete="off">{description}</textarea>
+				</div>
 
-		<label for="description-input">New Description: </label>
-		<textarea id="description-input" name="description" autocomplete="off">{description}</textarea>
+				<div>
+					<label for="signature-input">New Signature: </label>
+					<textarea id="signature-input" name="signature" autocomplete="off">{signature}</textarea>
+				</div>
 
-		<label for="signature-input">New Signature: </label>
-		<textarea id="signature-input" name="signature" autocomplete="off">{signature}</textarea>
+				<div>
+					<label for="email-input">New Email: </label>
+					<input id="email-input" name="email" value={email} autocomplete="off">
+				</div>
 
-		<button type="submit">Save</button>
-	</form>
+				<div class="oneline-input">
+					<label for="email-public-input">Make Email Public: </label>
+					<input id="email-public-input" type="checkbox" name="isEmailPublic" checked={isEmailPublic}>
+				</div>
+				
+				<div class="oneline-input">
+					<label for="color-input">New Color: </label>
+					<input id="color-input" type="color" name="color" value={color}>
+				</div>
+
+				<button type="submit">Save</button>
+			</form>
+		</div>
+
+		<div>
+			<h3>Update Sensitive Information</h3>
+			<form id="sensitive-info-form" class="normal-form">
+				<div>
+					<label for="password-input">New Password: </label>
+					<input id="password-input" name="password" autocomplete="off">
+				</div>
+
+				<button type="submit">Save</button>
+			</form>
+		</div>
+
+		<div>
+			<h3>Account Actions</h3>
+			<div id="account-actions-area">
+				<button id="log-out-button">Log Out</button>
+				<button id="delete-account-button">Delete Account</button>
+			</div>
+		</div>
+	</div>
 </Layout>
 
 <script>
 	import api from "../scripts/common";
 
-	const form = document.getElementById("settings-form")! as HTMLFormElement;
 	const status = document.getElementById("status")!;
+	const basicForm = document.getElementById("basic-info-form")! as HTMLFormElement;
+	const sensitiveForm = document.getElementById("sensitive-info-form")! as HTMLFormElement;
 
-	const username = document.getElementById("session-data")?.dataset.username;
+	const emailPublicCheckbox = document.getElementById("email-public-input")! as HTMLInputElement;
 
-	form.addEventListener("submit", async (event) => {
+	basicForm.addEventListener("submit", async (event) => {
 		event.preventDefault();
 
-		const formData = new FormData(form);
-		const response = await api(undefined, "forums/", "users/self", formData, "PUT");
+		const formData = new FormData(basicForm);
+		formData.set("isEmailPublic", emailPublicCheckbox.checked ? "true" : "false");
+		const response = await api(undefined, "fruitbowl", "users/self", formData, "PUT");
 		if (response.error) {
 			status.innerText = "Encountered an error while updating settings: " + response.data;
 		} else {
-			const targetUsername = formData.get("username") || username;
-			window.location.href = "/users/@" + targetUsername;
+			status.innerText = "Successfully updated settings";
 		}
 	});
+
+	sensitiveForm.addEventListener("submit", async (event) => {
+		event.preventDefault();
+
+		const formData = new FormData(sensitiveForm);
+		const response = await api(undefined, "fruitbowl", "users/self/sensitive", formData, "PUT");
+		if (response.error) {
+			status.innerText = "Encountered an error while updating settings: " + response.data;
+		} else {
+			status.innerText = "Successfully updated settings";
+		}
+	});
+
+	document.getElementById("log-out-button")?.addEventListener("click", async (event) => {
+		await api(undefined, "fruitbowl", "auth", undefined, "DELETE");
+
+		window.location.pathname = "/";
+	});
 </script>
+
+<style>
+	#settings-area {
+		padding: 20px;
+		background-color: var(--container-background);
+		display: flex;
+		flex-direction: column;
+		gap: 50px;
+	}
+</style>

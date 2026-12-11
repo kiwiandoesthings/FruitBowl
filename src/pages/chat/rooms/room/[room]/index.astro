@@ -1,21 +1,13 @@
 ---
 import Layout from "../../../../../layouts/Layout.astro";
-import ChatArea from "../../../../../components/ChatArea";
+import ChatPage from "../../../../../components/ChatPage";
 
 const roomID = Astro.params.room as string;
 ---
 
 <Layout preface={true} title={""} section="chat">
 	<div id="room-area">
-		<div id="rooms-column">
-
-		</div>
-		<div id="chat-column">
-			<ChatArea roomID={roomID} client:load></ChatArea>
-		</div>
-		<div id="users-column">
-
-		</div>
+		<ChatPage roomID={roomID} client:load></ChatPage>
 	</div>
 </Layout>
 
@@ -25,23 +17,6 @@ const roomID = Astro.params.room as string;
 		display: flex;
 		flex-direction: row;
 		min-height: 0;
-	}
-
-	#rooms-column {
-		flex: 0 0 20%;
-		background-color: lightgrey;
-	}
-
-	#chat-column {
-		flex: 0 0 60%;
-		display: flex;
-		flex-direction: column;
-		background-color: rgb(63, 63, 63);
-		min-height: 0;
-	}
-
-	#users-column {
-		flex: 0 0 20%;
-		background-color: lightgrey;
+		height: 100%;
 	}
 </style>

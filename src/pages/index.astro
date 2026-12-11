@@ -1,8 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import api from "../scripts/common";
-
-const response = await api(Astro.response, "fruitbowl/", "auth", {}, "GET", Astro.request);
 ---
 
 <Layout preface={true} title="" section={"fruitbowl"}>

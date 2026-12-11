@@ -1,7 +1,50 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
+import HeirarchyBar from "../../../components/HeirarchyBar.astro";
 ---
 
-<Layout title="ProtoCall" section="chat">
-	ProtoCall
+<Layout preface={false} title={"New Room"} section={"chat"}>
+	<div id="main-wrapper">
+		<p id="status"></p>
+		<form id="create-form" class="alone-form">
+			<label for="name-input">Room Name: </label>
+			<input id="name-input" name="name" autocomplete="off">
+
+			<label for="description-input">Room Description: </label>
+			<textarea id="description-input" name="description"></textarea>
+
+			<div class="oneline-input">
+				<label for="privacy-input">Allow Public Access: </label>
+				<input id="privacy-input" type="checkbox" name="isPublic" value="true" checked>
+			</div>
+
+			<button type="submit">Create</button>
+		</form>
+	</div>
 </Layout>
+
+<script>
+	import api from "../../../scripts/common";
+
+	const form = document.getElementById("create-form")! as HTMLFormElement;
+	const status = document.getElementById("status")!;
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+
+		const formData = new FormData(form);
+		const response = await api(undefined, "protocall", "rooms", formData, "POST");
+		if (response.error) {
+			status.innerText = "Encountered an error while creating room: " + response.data;
+		} else {
+			window.location.href = "/chat/rooms/room/" + response.data.roomID;
+		}
+	});
+</script>
+
+<style>
+	#main-wrapper {
+		width: 100%;
+		height: 100%;
+	}
+</style>

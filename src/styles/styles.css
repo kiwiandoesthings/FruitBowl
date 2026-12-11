@@ -1,5 +1,11 @@
 :root {
 	font-family: Arial;
+	
+	--background-color: lightgrey;
+	--container-background: #a9a9a9;
+	--container-background-2: grey;
+	--container-background-3: #4B4B4B;
+	--text: #3a3a3a;
 }
 
 html {
@@ -10,7 +16,7 @@ html {
 
 body {
     margin: 0;
-    background-color: lightgrey;
+    background-color: var(--background-color);
     min-height: 100vh;
 	height: 100vh;
     box-sizing: border-box;
@@ -41,15 +47,39 @@ main {
 #fruitbowl-main {
 	max-width: 1200px;
 	margin: 0 auto;
+	width: 100%;
 }
 
 #forums-main {
 	max-width: 1200px;
 	margin: 0 auto;
+	width: 100%;
 }
 
 #chat-main {
 	display: flex;
+}
+
+#blogs-main {
+	max-width: 1000px;
+	display: flex;
+	flex-direction: row;
+	margin: 0 auto;
+	width: 100%;
+}
+
+#blogs-main > section {
+	flex: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 10px;
+	flex-direction: column;
+	padding: 0 10px;
+}
+
+.main {
+	height: 100%;
 }
 
 footer {
@@ -95,24 +125,46 @@ h2, h3, h4, h5, h6 {
 form {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
 	padding: 10px;
 	gap: 10px;
+	background-color: var(--container-background-2);
+}
+
+form button {
+	width: fit-content;
+	align-self: center;
+}
+
+.oneline-input {
+	display: flex;
+	flex-direction: row !important;
+	align-items: center;
+	gap: 5px;
 }
 
 .alone-form {
-	background-color: grey;
-	box-shadow: 4px 4px 0px 0px black;
+	margin: 0 auto;
+	margin-bottom: 30px;
+	width: 50%;
+	box-sizing: border-box;
+	border: 2px black outset;
+}
+
+.normal-form {
 	width: fit-content;
 	margin: auto;
-	margin-bottom: 30px;
+	border: 2px black outset;
+}
+
+.normal-form > div, .alone-form > div {
+	display: flex;
+	flex-direction: column;
 }
 
 .form-file-input {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 10px;
 }
 
 .form-file-input input {
@@ -131,6 +183,82 @@ form {
 .contrast-hr {
 	border: 1px black solid;
 	width: 100%;
+}
+
+#chat-left-column {
+	flex: 0 0 20%;
+	background-color: var(--container-background);
+	text-align: center;
+	height: 100%;
+	padding-top: 20px;
+	box-sizing: border-box;
+}
+
+#chat-rooms-list {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	height: 50%;
+	padding: 20px;
+}
+
+.chat-rooms-list-item {
+	text-align: left;
+	padding: 2px 15px;
+	background-color: var(--container-background-2);
+	width: 100%;
+	margin: 0 auto;
+	box-sizing: border-box;
+}
+
+#chat-middle-column {
+	flex: 0 0 60%;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--container-background-2);
+	min-height: 0;
+}
+
+.chat-side-column {
+	flex: 0 0 20%;
+	background-color: var(--container-background);
+	text-align: center;
+	height: 100%;
+	padding-top: 20px;
+	box-sizing: border-box;
+}
+
+#chat-users-list {
+	padding: 20px;
+}
+
+.chat-users-list-item {
+	background-color: var(--container-background-2);
+	text-align: left;
+	padding: 2px 15px;
+	width: 100%;
+	margin: 0 auto;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+}
+
+.chat-users-list-item > a {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	flex: 1;
+}
+
+.chat-users-list-item-picture {
+	height: 1lh;
+	width: auto;
+	flex-shrink: 0;
+}
+
+.chat-users-list-item-name {
+	flex: 1;
 }
 
 #chat-window {
@@ -184,4 +312,61 @@ form {
 	max-height: 200px;
 	overflow-y: auto;
 	word-break: break-all;
+}
+
+.blog-post {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--container-background);
+	margin-bottom: 15px;
+	padding: 5px;
+	min-width: 0;
+}
+
+.blog-post hr {
+	color: var(--container-background-2);
+	width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.blog-header {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	background-color: var(--container-background-2);
+	padding: 5px;
+	box-sizing: border-box;
+	margin-bottom: 10px;
+}
+
+.blog-header > p {
+	margin: 0px;
+}
+
+.blog-body {
+	padding: 5px;
+	box-sizing: border-box;
+	margin: 0px;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+	min-width: 0;
+	background-color: var(--container-background);
+}
+
+.blog-body > * {
+    margin-top: 0.4em;
+    margin-bottom: 0.4em;
+}
+
+.blog-body > *:first-child {
+    margin-top: 0;
+}
+
+.blog-body > *:last-child {
+    margin-bottom: 0;
+}
+
+details[open] p {
+	margin: 5px 0px;
 }

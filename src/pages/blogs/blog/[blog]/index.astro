@@ -1,0 +1,50 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+
+const blogID = Astro.params.blog as string;
+---	
+<Layout title="KiwiBlog" section="blogs">
+	<section id="blog-page-left">
+		<h1>KiwiBlog - Blog</h1>
+		<p id="post-status" style="display: none;"></p>
+		<form id="post-form" class="alone-form" style="width: 100%;">
+			<div>
+				<label for="title-input">Title:</label>
+				<input id="title-input" type="text" name="title" autocomplete="off" required>
+			</div>
+			
+			<div>
+				<label for="content-input">Body (Markdown):</label>
+				<textarea id="content-input" name="content" rows="10" autocomplete="off" required></textarea>
+			</div>
+			<div>
+				<label for="summary-input">Summary:</label>
+				<textarea id="summary-input" name="summary" rows="2" autocomplete="off"></textarea>
+			</div>
+			<button type="submit">Post</button>
+		</form>
+		
+		<br>
+	</section>
+	<section id="blog-page-right">
+		<h1>Your Posts</h1>
+		<script src="/embed_loader.js" data-blog-id={blogID} async></script>
+	</section>
+</Layout>
+
+<script>
+	import api from "../../../../scripts/common";
+
+	const form = document.getElementById("post-form") as HTMLFormElement;
+	const status = document.getElementById("post-status")!;
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+
+		const formData = new FormData(form);
+		const response = await api(undefined, "blogs", "self/posts", formData, "POST");
+		if (response.error) {
+			status.innerText = "Encountered an error while creating topic: " + response.data;
+		}
+	})
+</script>

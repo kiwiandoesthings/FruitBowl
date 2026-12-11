@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import jimothy from '../assets/jimothy.png';
+import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils";
 import api, { usableProfilePicture } from "../scripts/common.ts";
 
 interface Props {
@@ -9,18 +8,20 @@ interface Props {
 
 const { section } = Astro.props;
 
-const userID = Astro.cookies.get("fruitbowl_user_id")?.value as string;
-const username = Astro.cookies.get("fruitbowl_username")?.value as string;
+const userID = Astro.locals.user.id;
+const username = Astro.locals.user.username;
 
-const pfpResponse = await api(Astro.response, "fruitbowl/", "users/guid/" + userID, {}, "GET");
-const pfpUrl = usableProfilePicture(pfpResponse.data.profilePictureUrl);
+const loggedIn = Astro.locals.user.loggedIn;
 
-const authResponse = await api(Astro.response, "fruitbowl/", "auth", {}, "GET", Astro.request);
-const loggedIn = authResponse.error ? false : authResponse.data.loggedIn;
+let pfpResponse;
+if (loggedIn) {
+	pfpResponse = await api(Astro.response, "fruitbowl", "users/guid/" + userID, {}, "GET");
+}
+const pfpUrl = usableProfilePicture(pfpResponse?.data.profilePictureUrl);
 ---
 
 <nav id="navbar">
-	<a href={`/users/@${username}`}><Image id="navbar-profile-picture" src={pfpUrl} alt="Your Profile" quality="max" loading="eager" fetchpriority="high" width={64} height={64}></Image></a>
+	<a href={loggedIn ? `/users/@${username}` : "/login"}><img id="navbar-profile-picture" src={pfpUrl} alt="Your Profile" width={64} height={64}></a>
 	<div id="link-container">
 		<div class="link-area">
 			{section === "fruitbowl" ? (
@@ -40,6 +41,7 @@ const loggedIn = authResponse.error ? false : authResponse.data.loggedIn;
 				<a href="/forums/favorites">Favorites</a>
 			) : section == "chat" ? (
 				<a href="/chat">Chat</a>
+				<a href="/chat/rooms">Browse Rooms</a>
 			) : section == "blogs" ? (
 				<a href="/blogs">Blogs</a>
 			) : (<></>)}
@@ -48,7 +50,7 @@ const loggedIn = authResponse.error ? false : authResponse.data.loggedIn;
 			<a href="/">Fruitbowl</a>
 			<a href="/forums">BlueberryForums</a>
 			<a href="/chat">ProtoCall</a>
-			<a href="/blog">KiwiBlog</a>
+			<a href="/blogs">KiwiBlog</a>
 		</div>
 	</div>
 </nav>
@@ -95,10 +97,3 @@ const loggedIn = authResponse.error ? false : authResponse.data.loggedIn;
         object-fit: cover;
     }
 </style>
-
-<script define:vars={{ jimothy: jimothy.src }} is:inline>
-	const profilePictureElement = document.getElementById("navbar-profile-picture");
-	profilePictureElement?.addEventListener("error", (event) => {
-		profilePictureElement.src = jimothy;
-	});
-</script>

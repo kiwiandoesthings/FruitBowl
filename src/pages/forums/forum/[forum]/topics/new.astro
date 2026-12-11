@@ -35,7 +35,7 @@ const topicName = Astro.url.searchParams.get("topicName") || "";
 		event.preventDefault();
 
 		const formData = new FormData(form);
-		const response = await api(undefined, "forums/", "forums/" + forum + "/topics", formData, "POST");
+		const response = await api(undefined, "forums", forum + "/topics", formData, "POST");
 		if (response.error) {
 			status.innerText = "Encountered an error while creating topic: " + response.data;
 		} else {

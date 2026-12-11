@@ -6,11 +6,15 @@ import Layout from "../layouts/Layout.astro";
 	<h1>Login</h1>
 	<p id="status"></p>
 	<form id="login-form" class="alone-form">
-		<label for="username-input">Username: </label>
-		<input id="username-input" name="username" autocomplete="username">
+		<div>
+			<label for="username-input">Username: </label>
+			<input id="username-input" name="username" autocomplete="username">
+		</div>
 
-		<label for="password-input">Password: </label>
-		<input id="password-input" name="password" autocomplete="password" type="password">
+		<div>
+			<label for="password-input">Password: </label>
+			<input id="password-input" name="password" autocomplete="password" type="password">
+		</div>
 
 		<button type="submit">Login</button>
 	</form>
@@ -26,11 +30,11 @@ import Layout from "../layouts/Layout.astro";
 		event.preventDefault();
 
 		const formData = new FormData(form);
-		const response = await api(undefined, "fruitbowl/", "auth", formData, "POST");
+		const response = await api(undefined, "fruitbowl", "auth", formData, "POST");
 		if (response.error) {
 			status.innerText = "Encountered an error while logging in: " + response.data;
 		} else {
-			//window.location.href = "/users/@" + formData.get("username");
+			window.location.href = "/users/@" + formData.get("username");
 		}
 	});
 </script>

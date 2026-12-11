@@ -8,15 +8,17 @@ import api from "../../../../../../../scripts/common";
 const forum = Astro.params.forum as string;
 const topic = Astro.params.topic as string;
 
-const userID = Astro.cookies.get("fruitbowl_user_id")?.value as string;
-const username = Astro.cookies.get("fruitbowl_username")?.value as string;
-const response = await api(Astro.response, "fruitbowl/", "users/guid" + userID, {}, "GET");
+const userID = Astro.locals.user.id as string;
+const username = Astro.locals.user.username as string;
+const response = await api(Astro.response, "fruitbowl", "users/guid/" + userID, {}, "GET");
 if (response.error) {
 	if (response.status == -1) {
 		return Astro.rewrite("/503");
+	} else {
+		return Astro.rewrite("/500");
 	}
 }
-const joinDate = response.data.createdAt;
+const createdAt = response.data.createdAt;
 
 interface Author {
 	id: string;
@@ -30,14 +32,14 @@ interface Author {
 interface Post {
     id: string;
 	content: string;
-	show_signature: boolean;
+	showSignature: boolean;
 	deleted: boolean;
 	creatorID: string;
 	createdAt: string;
 	author: Author;
 }
 
-const result = await api(Astro.response, "forums/", "forums/" + forum + "/topics/" + topic + "/posts", {}, "GET", Astro.request);
+const result = await api(Astro.response, "forums", forum + "/topics/" + topic + "/posts", {}, "GET", Astro.request);
 if (result.error) {
 	if (response.status == -1) {
 		return Astro.rewrite("/503");
@@ -62,7 +64,16 @@ if (result.error) {
 				return (
 				<div id={"post-" + post.id} class="topic-reply outline">
 					<div class="post-header">
-						<span class="utc-date" data-utc={isoDate}>{post.createdAt}</span>
+						<span>{"Posted " + new Date(post.createdAt).toLocaleString("en-US", {
+            					month: "numeric",
+            					day: "numeric",
+            					year: "numeric",
+            					hour: "numeric",
+            					minute: "2-digit",
+            					second: "2-digit",
+            					hour12: true
+        					})}
+						</span>
 						<div class="menu-container">
         					<button type="button" class="menu-trigger" aria-label="Post actions">⋮</button>
         					<div class="dropdown-menu hidden">
@@ -76,19 +87,21 @@ if (result.error) {
     					</div>	
 					</div>
 					<div class="post-body">
-						<PostUserInfo userID={post.author.id} username={post.author.username} join_date={post.author.createdAt}></PostUserInfo>
-    					<PostContent content={post.content} signature={post.show_signature ? post.author.signature : ""}></PostContent>
+						<PostUserInfo userID={post.author.id} username={post.author.username} createdAt={post.author.createdAt}></PostUserInfo>
+    					<PostContent content={post.content} signature={post.showSignature ? post.author.signature : ""}></PostContent>
 					</div>
 				</div>
 				);
 			})}
 			<div class="post-body outline">
-				<PostUserInfo userID={userID} username={username} join_date={joinDate}></PostUserInfo>
+				<PostUserInfo userID={userID} username={username} createdAt={createdAt}></PostUserInfo>
 				<form id="reply-form">
-					<h3 id="reply-header">Reply</h3>
-					<p id="status"></p>
+					<div>
+						<h3 id="reply-header">Reply</h3>
+						<p id="status"></p>
+					</div>
 					<textarea id="reply-content-input" name="content" rows="10" required></textarea>
-					<div id="checkbox-area">
+					<div class="oneline-input">
 						<label for="show-signature-input">Show Signature: </label>
 						<input id="show-signature-input" type="checkbox" name="showSignature" value="true" checked>
 					</div>
@@ -106,20 +119,6 @@ if (result.error) {
 <script>
 	import api from "../../../../../../../scripts/common";
 
-	document.querySelectorAll<HTMLElement>(".utc-date").forEach((element) => {
-        const utcString = element.dataset.utc;
-        if (!utcString) return;
-        element.textContent = "Posted " + new Date(utcString).toLocaleString("en-US", {
-            month: "numeric",
-            day: "numeric",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: true
-        });
-    });
-
 	const form = document.getElementById("reply-form")! as HTMLFormElement;
 	const status = document.getElementById("status")!;
 
@@ -130,7 +129,7 @@ if (result.error) {
 		event.preventDefault();
 
 		const formData = new FormData(form);
-		const response = await api(undefined, "forums/", "forums/" + forum + "/topics/" + topic + "/posts", formData, "POST");
+		const response = await api(undefined, "forums", forum + "/topics/" + topic + "/posts", formData, "POST");
 		if (response.error) {
 			status.innerText = "Encountered an error while posting reply: " + response.data;
 		} else {
@@ -171,7 +170,7 @@ if (result.error) {
         const forum = document.getElementById("session-data")?.dataset.forum;
         const topic = document.getElementById("session-data")?.dataset.topic;
 
-        const response = await api(undefined, "forums/", "forums/" + forum + "/topics" + topic + "/posts/" + -1, {}, "DELETE");
+        const response = await api(undefined, "forums", "forums/" + forum + "/topics" + topic + "/posts/" + -1, {}, "DELETE");
         if (response.error) {
             alert("Error deleting post: " + response.data);
         } else {
@@ -232,7 +231,7 @@ if (result.error) {
 	}
 	
 	.post-header {
-		background-color: darkgrey;
+		background-color: var(--container-background);
 		padding: 5px;
 		font-weight: bold;
 		display: flex;
@@ -252,7 +251,7 @@ if (result.error) {
 	}
 
 	#reply-form {
-		background-color: darkgrey;
+		background-color: var(--container-background);
 		flex: 1;
 		display: flex;
 		flex-direction: column;

@@ -10,7 +10,7 @@ interface Room {
 	totalMessages: number;
 }
 
-const response = await api(Astro.response, "protocall/", "rooms/known", {}, "GET", Astro.request);
+const response = await api(Astro.response, "protocall", "rooms/known", {}, "GET", Astro.request);
 if (response.error) {
 	if (response.status == -1) {
 		return Astro.rewrite("/503");
@@ -22,19 +22,36 @@ console.log(response.data.rooms);
 ---
 
 <Layout title="ProtoCall" section="chat">
-	<div id="room-list">
-		<h1>All Rooms</h1>
-		{response.data.rooms.map((room: Room) => (
-			<RoomResult room={room}></RoomResult>
-		))}
+	<div id="room-area">
+		<div id="room-list">
+			<h1>All Rooms</h1>
+			{response.data.rooms.map((room: Room) => (
+				<RoomResult room={room}></RoomResult>
+			))}
+		</div>
+		<a id="new-room-button" href={"/chat/rooms/new"}>Create a New Room</a>
 	</div>
 </Layout>
 
 <style>
-	#room-list {
+	#room-area {
+		display: flex;
+		flex-direction: column;
+		gap: 50px;
 		margin: 0 auto;
+	}
+
+	#room-list {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
+	}
+
+	#new-room-button {
+		padding: 15px;
+		background-color: var(--container-background);
+		box-shadow: 4px 4px 0px 0px black;
+		margin: 0 auto;
+		color: black;
 	}
 </style>

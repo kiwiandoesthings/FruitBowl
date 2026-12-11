@@ -1,10 +1,8 @@
 ---
-import { Image } from "astro:assets";
 import Layout from "../../../../layouts/Layout.astro";
 import ForumTopic from "../../../../components/ForumTopic.astro";
 import HeirarchyBar from "../../../../components/HeirarchyBar.astro";
-import jimothy from "../../../../assets/jimothy.png";
-import api from "../../../../scripts/common";
+import api, { usableProfilePicture, localDate } from "../../../../scripts/common";
 
 const forum = Astro.params.forum as string;
 
@@ -18,11 +16,11 @@ interface Topic {
 	createdAt: string;
 }
 
-const topicsResponse = await api(Astro.response, "forums/", "forums/" + forum + "/topics", {}, "GET");
-const forumResponse = await api(Astro.response, "forums/", "forums/" + forum, {}, "GET");
-const forumCreateDate = new Date(forumResponse.data.createdAt).toLocaleDateString(undefined);
-const creatorResponse = await api(Astro.response, "fruitbowl/", "users/" + forumResponse.data.creatorID, {}, "GET");
-const creatorProfilePhoto = creatorResponse?.data?.profilePictureUrl || jimothy;
+const topicsResponse = await api(Astro.response, "forums", forum + "/topics", {}, "GET");
+const forumResponse = await api(Astro.response, "forums", forum, {}, "GET");
+const forumCreateDate = localDate(forumResponse.data.createdAt);
+const creatorResponse = await api(Astro.response, "fruitbowl", "users/guid/" + forumResponse.data.creatorID, {}, "GET");
+const creatorProfilePhoto = usableProfilePicture(creatorResponse?.data?.profilePictureUrl);
 if (forumResponse.error) {
 	if (forumResponse.status == -1) {
 		return Astro.rewrite("/503");
@@ -41,7 +39,7 @@ if (forumResponse.error) {
 				<a class="link-nostyle" href={"/users/@" + creatorResponse.data.username}>
 					<div id="forum-info-header-right">
 						<span style="margin: auto 10px auto 0px;">Created by</span>
-						<Image src={creatorProfilePhoto} width={32} height={32} quality="max" alt="Creator Profile"></Image>
+						<img src={creatorProfilePhoto} width={32} height={32} alt="Creator Profile">
 					</div>
 				</a>
 			</div>
@@ -84,7 +82,7 @@ if (forumResponse.error) {
 	}
 
 	#forum-info-area {
-		background-color: grey;
+		background-color: var(--container-background-2);
 		padding: 10px;
 	}
 
@@ -96,13 +94,9 @@ if (forumResponse.error) {
 
 	#new-topic-button {
 		padding: 15px;
-		background-color: darkgrey;
+		background-color: var(--container-background);
 		box-shadow: 4px 4px 0px 0px black;
 		margin: auto;
 		color: black;
 	}
 </style>
-
-<script>
-
-</script>

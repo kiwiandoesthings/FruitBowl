@@ -6,20 +6,21 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "concurrently \"vite build --watch -c vite.embed.config.js\" \"astro dev\"",
+    "build": "npm run build:embed && astro build",
+    "build:embed": "vite build --config vite.embed.config.ts",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy",
     "astro": "astro",
     "generate-types": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.3.2",
-    "@astrojs/node": "^11.1.5",
-    "@astrojs/preact": "^6.0.5",
+    "@astrojs/cloudflare": "^14.4.7",
+    "@astrojs/node": "^11.1.12",
+    "@astrojs/preact": "^6.1.4",
     "@microsoft/signalr": "^10.0.11",
     "argon2": "^0.45.1",
-    "astro": "^7.3.2",
+    "astro": "^7.4.10",
     "preact": "^10.29.8",
     "wrangler": "^4.133.0"
   },
@@ -27,7 +28,9 @@
     "esbuild": true
   },
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^22.20.2",
-    "@vitejs/plugin-basic-ssl": "^2.3.0"
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "concurrently": "^10.0.6"
   }
 }

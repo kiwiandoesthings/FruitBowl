@@ -1,25 +1,23 @@
 ---
-import api, { usableProfilePicture } from '../scripts/common';
-import { Image } from 'astro:assets';
-import jimothy from '../assets/jimothy.png';
+import api, { usableProfilePicture, localDate } from '../scripts/common';
 
 interface Props {
 	userID: string;
 	username: string;
-	join_date: string;
+	createdAt: string;
 }
-const { userID, username, join_date } = Astro.props;
+const { userID, username, createdAt } = Astro.props;
 
-const response = await api(Astro.response, "fruitbowl/", "users/guid/" + userID, {}, "GET");
+const response = await api(Astro.response, "fruitbowl", "users/guid/" + userID, {}, "GET");
 const pfpLink = usableProfilePicture(response.data.profilePictureUrl);
 
-const formattedDate = new Date(join_date).toLocaleDateString(undefined);
+const formattedDate = localDate(createdAt);
 ---
 
 <div class="post-user-info">
 	<a class="link-nostyle" href={"/users/@" + username}>
 		<h3 class="post-user-username">{username}</h3>
-		<Image class="post-user-image" src={pfpLink} quality="max" alt={username} width={128} height={128}></Image>
+		<img class="post-user-image" src={pfpLink} alt={username} width={128} height={128}>
 	</a>
 	<h6 class="post-user-joindate">Joined {formattedDate}</h6>
 </div>
@@ -29,7 +27,7 @@ const formattedDate = new Date(join_date).toLocaleDateString(undefined);
 		display: flex;
 		flex-direction: column;
 		padding: 10px;
-		background-color: darkgrey;
+		background-color: var(--container-background);
 		width: min-content;
 		box-sizing: border-box;
 	}
@@ -49,7 +47,7 @@ const formattedDate = new Date(join_date).toLocaleDateString(undefined);
 
 	.post-user-joindate {
 		text-align: center;
-		background-color: grey;
+		background-color: var(--container-background-2);
 		width: fit-content;
 		margin: 10px auto 0px auto;
 		padding: 5px;

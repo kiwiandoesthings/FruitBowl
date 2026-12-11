@@ -6,15 +6,21 @@ import Layout from "../layouts/Layout.astro";
 	<h1>Register</h1>
 	<p id="status"></p>
 	<form id="register-form" class="alone-form">
-        <label for="username-input">Username: </label>
-    	<input id="username-input" name="username" autocomplete="off">
+		<div>
+			<label for="username-input">Username: </label>
+    		<input id="username-input" name="username" autocomplete="off">
+		</div>
 
-        <label for="password-input">Password: </label>
-        <input id="password-input" name="password" type="password" autocomplete="off">
+		<div>
+			<label for="password-input">Password: </label>
+        	<input id="password-input" name="password" type="password" autocomplete="off">
+		</div>
 
 		<div class="form-file-input">
-			<label for="profile-picture-input">Profile Picture: </label>
-			<button id="file-upload-button" type="button">Choose File</button>
+			<div class="oneline-input">
+				<label for="profile-picture-input">Profile Picture: </label>
+				<button id="file-upload-button" type="button">Choose File</button>
+			</div>
 			<span id="file-name">No file chosen</span>
         	<input id="profile-picture-input" type="file" name="profilePicture" accept="image/*">
 		</div>
@@ -33,7 +39,7 @@ import Layout from "../layouts/Layout.astro";
 		event.preventDefault();
 
 		const formData = new FormData(form);
-		const response = await api(undefined, "fruitbowl/", "users", formData, "POST");
+		const response = await api(undefined, "fruitbowl", "users", formData, "POST");
 		if (response.error) {
 			status.innerText = "Encountered an error while registering: " + response.data;
 		} else {
@@ -42,10 +48,10 @@ import Layout from "../layouts/Layout.astro";
 	});
 
 	const uploadButton = document.getElementById("file-upload-button")!;
-	const fileInput = document.getElementById('profile-picture-input') as HTMLInputElement;
-	const fileNameSpan = document.getElementById('file-name')!;
+	const fileInput = document.getElementById("profile-picture-input") as HTMLInputElement;
+	const fileNameSpan = document.getElementById("file-name")!;
 
-	fileInput.addEventListener('change', () => {
+	fileInput.addEventListener("change", () => {
     	if (fileInput.files && fileInput.files.length > 0) {
         	fileNameSpan.innerText = fileInput.files[0].name;
     	} else {

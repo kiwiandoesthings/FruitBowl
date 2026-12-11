@@ -2,10 +2,17 @@
 import Layout from "../../layouts/Layout.astro";
 import api from "../../scripts/common";
 
-const auth = await api(Astro.response, "fruitbowl/", "auth", {}, "GET", Astro.request);
+const localAuth = Astro.locals.user;
+const auth = await api(Astro.response, "fruitbowl", "auth", {}, "GET", Astro.request);
 ---
 
 <Layout preface={true} title="Auth Debug" section={"fruitbowl"}>
-	<h1>{auth.data.loggedIn == false ? "Not Logged In" : "Logged In"}</h1>
-	<h1>{auth.data.username ?? "N/A"}</h1>
+	<h1>Astro Provided Data:</h1>
+	<h2>{localAuth.loggedIn == false ? "Not Logged In" : "Logged In"}</h2>
+	<h2>Username: {localAuth.username ?? "N/A (undefined)"}</h2>
+	<h2>UserID: {localAuth.id ?? "N/A (undefined"}</h2>
+	<h1>Server Provided Data:</h1>
+	<h2>{auth.data.loggedIn == false ? "Not Logged In" : "Logged In"}</h2>
+	<h2>Username: {auth.data.username ?? "N/A (undefined)"}</h2>
+	<h2>UserID: {auth.data.id ?? "N/A (undefined"}</h2>
 </Layout>
